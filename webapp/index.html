@@ -306,7 +306,6 @@ function vCatalog() {
   const list = mains();
   return `${steps(0)}<div class="hero"><div class="hero-t">${esc(S.me.shop_name)}</div>
     <div class="hero-s">Установим и настроим программу удалённо в удобное время (МСК).</div></div>
-    <div class="note"><span>ℹ️</span><span>Цена — за установку и настройку. Лицензию на программу клиент приобретает отдельно у правообладателя или реселлера.</span></div>
     <div class="sec">Программы</div>${list.length ? `<div class="grid">${list.map(s => pcard(s, S.sel.has(s.id))).join('')}</div>` : empty('Услуги пока не добавлены')}`;
 }
 function vAddons() {
