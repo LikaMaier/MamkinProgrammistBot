@@ -302,6 +302,20 @@ async def tg_js(_):
                         headers={"Cache-Control": "public, max-age=3600"})
 
 
+async def demo_page(_):
+    return web.FileResponse(WEBAPP_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+async def demo_js(_):
+    return web.FileResponse(WEBAPP_DIR / "demo.js", headers={"Cache-Control": "no-cache"})
+
+
+async def demo_services(r):
+    """Публичный каталог для демо-страницы: только активные услуги, без заказов и личных данных."""
+    db, _ = ctx(r)
+    return J(await db.list_services())
+
+
 async def health(_):
     return web.Response(text="ok")
 
@@ -313,6 +327,10 @@ def create_app(bot: Bot, db: DB) -> web.Application:
     R.add_get("/", index)
     R.add_get("/health", health)
     R.add_get("/tg.js", tg_js)
+    R.add_get("/demo", demo_page)
+    R.add_get("/demo/", demo_page)
+    R.add_get("/demo.js", demo_js)
+    R.add_get("/demo/services", demo_services)
     R.add_static("/img/", WEBAPP_DIR / "img")
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     R.add_static("/media/", MEDIA_DIR)

@@ -6,6 +6,8 @@
 <title>Установка ПО</title>
 <script>
 window.__tgHash = location.hash;
+window.__DEMO = /^\/demo/.test(location.pathname);
+if (window.__DEMO) document.write('<script src="/demo.js"><\/script>');
 window.__tgReady = new Promise(function (res) {
   function load(src, next) {
     var s = document.createElement('script'), done = false;
@@ -220,6 +222,8 @@ h2{font-size:20px;margin:6px 0 4px}
   .pimg img,.imgprev img{position:absolute;left:0;top:0}
   .pimg .pemo{position:absolute;left:0;right:0;top:50%;margin-top:-30px;text-align:center}
 }
+.demobar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#14161a;color:#fff;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:10px}
+.demobar a{color:#ffd21f;font-weight:700;text-decoration:none;white-space:nowrap}
 @media (max-width:380px){.sw{width:112px}.st{font-size:11px}}
 </style>
 </head>
@@ -240,6 +244,8 @@ if (inTG) {
   try { tg.setHeaderColor('secondary_bg_color'); tg.setBackgroundColor('secondary_bg_color'); } catch (e) {}
 }
 const qs = new URLSearchParams(location.search);
+const DEMO = !!window.__DEMO;
+let demoApi = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rub = n => Number(n).toLocaleString('ru-RU') + ' ₽';
@@ -261,6 +267,7 @@ function toast(msg, bad) {
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = bad ? 'bad' : ''; }, 2800);
 }
 async function api(path, method = 'GET', body) {
+  if (DEMO) return demoApi(path, method, body);
   const r = await fetch(path, {method, headers: {'Content-Type': 'application/json', 'X-Init-Data': initData},
     body: body ? JSON.stringify(body) : undefined});
   let j = {}; try { j = await r.json(); } catch (e) {}
@@ -299,9 +306,10 @@ function prune() {
 function setPath(p, v) { const k = p.split('.'); let o = S; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
 
 // ---------------- общие блоки ----------------
+const demoBar = () => DEMO ? `<div class="demobar"><span><b>Демо-версия</b> · заказы не сохраняются</span><a href="https://t.me/MamkinProgrammistBot" target="_blank" rel="noopener">Открыть в Telegram</a></div>` : '';
 function tabsHtml() {
   const t = [['shop', '🛒 Услуги'], ['my', '📅 Мои записи']];
-  if (S.me.is_admin) t.push(['admin', '⚙️ Админ']);
+  if (S.me.is_admin) t.push(['admin', DEMO ? '⚙️ Админка' : '⚙️ Админ']);
   return `<div class="tabs">${t.map(([k, l]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${l}</button>`).join('')}</div>`;
 }
 function steps(n) {
@@ -389,7 +397,7 @@ function vCheckout() {
 function vSuccess() {
   const o = S.lastOrder;
   return `<div class="done"><div class="big">✅</div><h2>Вы записаны!</h2><p><b>Заказ №${o.id}</b><br>${esc(o.when)}</p>
-    <p class="hint">Подтверждение пришло в чат с ботом. Мы напомним о записи заранее.</p>
+    <p class="hint">${DEMO ? 'В настоящем боте клиенту сейчас пришло бы подтверждение, а владельцу — уведомление о новом заказе. Загляните во вкладку «Админка».' : 'Подтверждение пришло в чат с ботом. Мы напомним о записи заранее.'}</p>
     <button class="btn ghost" data-act="newOrder">Оформить ещё</button></div>`;
 }
 
@@ -515,7 +523,7 @@ const formToSch = f => ({slot_min: +f.slot_min, days_ahead: +f.days_ahead, min_l
 // ---------------- рендер, нижняя панель, «назад» ----------------
 let lastKey = '';
 function render() {
-  let h = tabsHtml();
+  let h = demoBar() + tabsHtml();
   if (S.tab === 'shop') h += ({catalog: vCatalog, addons: vAddons, datetime: () => steps(2) + vPick(), checkout: vCheckout, success: vSuccess})[view()]();
   else if (S.tab === 'my') h += S.resched ? vResched() : vMy();
   else h += vAdmin();
@@ -699,6 +707,11 @@ document.addEventListener('change', e => {
 // ---------------- старт ----------------
 (async () => {
   try {
+    if (DEMO) {
+      if (!window.createDemoApi) throw new Error('Не удалось загрузить демо');
+      const r = await fetch('/demo/services');
+      demoApi = window.createDemoApi(r.ok ? await r.json() : []);
+    }
     S.me = await api('/api/me');
     S.services = await api('/api/services');
     S.form.phone = (S.me.user && S.me.user.phone) || '';
