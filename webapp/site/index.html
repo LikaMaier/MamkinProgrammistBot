@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мамкин программист — установка и настройка программ</title>
+<meta name="description" content="Удалённо устанавливаем и настраиваем AutoCAD, ArchiCAD, SketchUp, Adobe, CorelDRAW и Microsoft Office. Запись в Telegram за минуту.">
+<meta name="theme-color" content="#16223f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316223f'/%3E%3Cpath d='M32 8v14M32 42v14M8 32h14M42 32h14' stroke='%23f3f6fb' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 41.5c-6.2-4.4-9.5-7.6-9.5-11.2 0-2.7 2.1-4.8 4.7-4.8 1.9 0 3.6 1.1 4.8 2.8 1.2-1.7 2.9-2.8 4.8-2.8 2.6 0 4.7 2.1 4.7 4.8 0 3.6-3.3 6.8-9.5 11.2z' fill='%23ffd21f'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Bitter";src:url(/site/fonts/Bitter.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(/site/fonts/FiraSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(/site/fonts/FiraSans-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Fira Sans";src:url(/site/fonts/FiraSans-SemiBold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Anonymous Pro";src:url(/site/fonts/AnonymousPro-Regular.woff) format("woff");font-weight:400;font-display:swap}
+
+:root{
+  --paper:#f3f6fb;      /* миллиметровка */
+  --grid:#dce4f2;
+  --grid-major:#c5d1e8;
+  --ink:#16223f;        /* чернила */
+  --ink-2:#4a5677;
+  --blue:#2d4bdb;       /* чертёжный синий */
+  --marker:#ffd21f;     /* маркер, фирменный жёлтый */
+  --x-axis:#e5484d;
+  --y-axis:#2fb36b;
+  --white:#ffffff;
+  --display:"Bitter",Georgia,serif;
+  --text:"Fira Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --cad:"Anonymous Pro",ui-monospace,Menlo,Consolas,monospace;
+  --wrap:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--white);color:var(--ink);font:400 17px/1.55 var(--text)}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- шапка ---------- */
+.top{position:absolute;left:0;right:0;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:28px;height:84px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo svg{width:46px;height:46px;flex:none}
+.logo b{font:800 19px/1.02 var(--display);letter-spacing:-.01em}
+.nav{display:flex;gap:26px;margin-left:auto;font-weight:500;font-size:16px}
+.nav a{text-decoration:none;color:var(--ink-2)}
+.nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;padding:15px 24px;font:600 16px/1 var(--text);text-decoration:none;cursor:pointer;color:var(--ink);background:var(--marker);box-shadow:0 2px 0 #c9a200}
+.btn:hover{background:#ffdc4d}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #c9a200}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.ghost:hover{background:rgba(22,34,63,.06)}
+.btn svg{width:20px;height:20px}
+.top .btn{padding:12px 18px;font-size:15px}
+
+/* ---------- первый экран: рабочее поле чертёжной программы ---------- */
+.hero{position:relative;overflow:hidden;background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;
+  padding:136px 0 0;min-height:740px}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.hero h1{font:800 clamp(38px,4.7vw,64px)/1.03 var(--display);letter-spacing:-.025em;margin:0 0 24px;max-width:14ch}
+.hero h1 span{display:block;font-weight:500;color:var(--ink-2)}
+.hero p.lead{font-size:20px;line-height:1.5;color:var(--ink-2);max-width:31em;margin:0 0 34px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.facts{display:flex;gap:34px;margin:44px 0 0;padding:0;list-style:none;color:var(--ink-2);font-size:15px}
+.facts b{display:block;font:700 24px/1.2 var(--display);color:var(--ink)}
+
+/* перекрестие курсора, как в CAD */
+.hero.cad{cursor:none}
+.hero.cad a,.hero.cad button{cursor:pointer}
+.hero.cad .win{cursor:default}
+.xh{position:absolute;inset:0;pointer-events:none;z-index:1;display:none}
+.hero.cad .xh{display:block}
+.xh i{position:absolute;background:var(--ink);opacity:.55}
+.xh .h{left:0;right:0;height:1px}
+.xh .v{top:0;bottom:0;width:1px}
+.xh .box{width:14px;height:14px;border:1.5px solid var(--ink);background:transparent;opacity:.9;margin:-7px 0 0 -7px}
+.ucs{position:absolute;left:24px;bottom:58px;z-index:1;pointer-events:none}
+.cmd{position:relative;z-index:2;margin-top:56px;background:rgba(22,34,63,.94);color:#cfd8ee;font:15px/1 var(--cad)}
+.cmd .wrap{display:flex;align-items:center;gap:22px;height:44px;white-space:nowrap;overflow:hidden}
+.cmd .line{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cmd .line em{font-style:normal;color:var(--marker)}
+.cmd .coord{color:#8f9bbd;min-width:190px;text-align:right}
+.caret{display:inline-block;width:8px;height:15px;background:#cfd8ee;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+
+/* окно «установки» */
+.win{position:relative;background:var(--white);border-radius:14px;box-shadow:0 0 0 1px rgba(22,34,63,.14),0 30px 60px -24px rgba(22,34,63,.35);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;background:var(--ink);color:#dfe6f7;font:500 14px/1 var(--text)}
+.win-bar i{width:11px;height:11px;border-radius:50%;background:#3c4a72;flex:none}
+.win-bar span{margin-left:6px;opacity:.9}
+.win-body{padding:20px 20px 22px}
+.win h2{font:700 19px/1.25 var(--display);margin:0 0 4px}
+.win .sub{color:var(--ink-2);font-size:14.5px;margin:0 0 14px}
+.progs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.prog{width:100%;border:1.5px solid var(--grid-major);background:var(--white);border-radius:10px;padding:6px 6px 8px;text-align:left;font:500 12.5px/1.2 var(--text);color:var(--ink);cursor:pointer}
+.prog .im{display:block;height:58px;border-radius:6px;background:#ececef center/cover no-repeat;margin-bottom:6px}
+.prog:hover{border-color:var(--ink-2)}
+.prog[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.steps{list-style:none;margin:0;padding:14px 0 0;border-top:1px dashed var(--grid-major)}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;font-size:15px;color:var(--ink-2);padding:5px 0}
+.steps li .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--grid-major)}
+.steps li.doing{color:var(--ink)}
+.steps li.doing .dot{border-color:var(--blue);border-right-color:transparent;animation:spin .7s linear infinite}
+.steps li.done{color:var(--ink)}
+.steps li.done .dot{border-color:var(--y-axis);background:var(--y-axis) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.steps li small{font:13px var(--cad);color:var(--ink-2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;background:var(--grid);border-radius:3px;margin:12px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s ease}
+.result{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.result .sum{margin-right:auto}
+.result .sum b{display:block;font:800 26px/1.1 var(--display)}
+.result .sum span{font-size:14px;color:var(--ink-2)}
+.result .btn{padding:13px 18px;font-size:15px}
+
+/* ---------- общие секции ---------- */
+section.block{padding:110px 0}
+.block h2.t{font:800 clamp(32px,3.6vw,46px)/1.08 var(--display);letter-spacing:-.02em;margin:0 0 16px;max-width:18ch}
+.block p.intro{font-size:19px;color:var(--ink-2);max-width:36em;margin:0 0 48px}
+
+/* прайс-лист строками */
+.price{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) 86px 110px 100px auto;gap:24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--grid-major)}
+.row .pic{width:120px;height:78px;border-radius:8px;background:#ececef center/cover no-repeat}
+.row .pic.emo{display:grid;place-items:center;font-size:32px;background:var(--paper)}
+.row h3{font:600 19px/1.3 var(--text);margin:0 0 3px}
+.row p{margin:0;color:var(--ink-2);font-size:15px;line-height:1.45;max-width:46em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .os,.row .time{font-size:15px;color:var(--ink-2)}
+.row .cost{font:800 22px/1 var(--display);text-align:right;white-space:nowrap}
+.addons{margin-top:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.addons div{padding:20px 24px 22px 0;border-bottom:1px solid var(--grid-major)}
+.addons div+div{padding-left:24px;border-left:1px solid var(--grid-major)}
+.addons h3{font:600 18px/1.3 var(--text);margin:0 0 4px;display:flex;justify-content:space-between;gap:12px}
+.addons h3 b{font:800 19px var(--display);white-space:nowrap}
+.addons p{margin:0;color:var(--ink-2);font-size:15px}
+.note{margin:26px 0 0;font-size:15px;color:var(--ink-2);max-width:48em}
+
+/* процесс: размерная линия */
+.process{background:var(--ink);color:#e7ecf8}
+.process h2.t{color:var(--white)}
+.process p.intro{color:#aab5d3}
+.dim{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:0;padding:46px 0 0;list-style:none;counter-reset:s}
+.dim::before{content:"";position:absolute;left:0;right:0;top:14px;height:1px;background:#6f7ca3}
+.dim::after{content:"";position:absolute;left:0;right:0;top:8px;height:13px;border-left:1px solid #6f7ca3;border-right:1px solid #6f7ca3}
+.dim li{position:relative;counter-increment:s}
+.dim li::before{content:counter(s);position:absolute;top:-46px;left:0;width:29px;height:29px;border-radius:50%;background:var(--marker);color:var(--ink);font:800 15px/29px var(--display);text-align:center}
+.dim h3{font:700 21px/1.25 var(--display);color:var(--white);margin:0 0 8px}
+.dim p{margin:0;color:#aab5d3;font-size:16px}
+
+/* почему мы: три пометки на полях */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+.why div{border-left:3px solid var(--marker);padding:2px 0 0 20px}
+.why h3{font:700 22px/1.25 var(--display);margin:0 0 10px}
+.why p{margin:0;color:var(--ink-2)}
+
+/* вопросы */
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--grid-major)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font:600 20px/1.35 var(--text)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) center/14px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 14px no-repeat;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:-6px 0 22px;color:var(--ink-2);max-width:42em}
+
+/* призыв */
+.final{background:var(--marker);padding:90px 0}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.final h2{font:800 clamp(32px,4vw,52px)/1.05 var(--display);letter-spacing:-.02em;margin:0 0 12px;max-width:16ch}
+.final p{margin:0;font-size:19px;max-width:30em}
+.final .btn{background:var(--ink);color:var(--white);box-shadow:none;padding:20px 30px;font-size:18px}
+.final .btn:hover{background:#25345c}
+
+footer{padding:40px 0 56px;color:var(--ink-2);font-size:15px}
+footer .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+footer .logo svg{width:36px;height:36px}
+footer .logo b{font-size:16px}
+footer nav{margin-left:auto;display:flex;gap:22px}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1020px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px}
+  .hero{padding-top:124px}
+  .row{grid-template-columns:96px minmax(0,1fr) auto;grid-template-areas:"pic main cost" "pic meta go";row-gap:8px}
+  .row .pic{grid-area:pic;width:96px;height:66px}
+  .row .main{grid-area:main}
+  .row .meta{grid-area:meta;display:flex;gap:14px}
+  .row .cost{grid-area:cost}
+  .row .go{grid-area:go;justify-self:end}
+  .row .os,.row .time{display:inline}
+  .dim{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:64px}
+  .dim::before,.dim::after{display:none}
+  .why{grid-template-columns:1fr;gap:34px}
+}
+@media (min-width:1021px){.row .meta{display:contents}}
+@media (max-width:760px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .nav{display:none}
+  .top .wrap{height:72px}
+  .top .btn{margin-left:auto}
+  .top .btn .long{display:none}
+  .logo svg{width:40px;height:40px}
+  .logo b{font-size:16px}
+  .hero{padding-top:104px;min-height:0}
+  .hero p.lead{font-size:18px}
+  .facts{gap:22px;flex-wrap:wrap}
+  .progs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prog .im{height:64px}
+  .cmd{margin-top:48px}
+  .cmd .coord{display:none}
+  .ucs{display:none}
+  .dim li{padding-top:6px}
+  section.block{padding:76px 0}
+  .row{grid-template-columns:72px minmax(0,1fr);grid-template-areas:"pic main" "pic meta" "cost go";column-gap:14px}
+  .row .pic{width:72px;height:56px;align-self:start}
+  .row .cost{text-align:left}
+  .row p{-webkit-line-clamp:3}
+  .addons{grid-template-columns:1fr}
+  .addons div+div{padding-left:0;border-left:0}
+  .dim{grid-template-columns:1fr;row-gap:58px}
+  .final .wrap{grid-template-columns:1fr}
+  .final .btn{width:100%}
+  footer nav{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#16223f"/>
+    <path d="M32 8v14M32 42v14M8 32h14M42 32h14" stroke="#f3f6fb" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M32 41.5c-6.2-4.4-9.5-7.6-9.5-11.2 0-2.7 2.1-4.8 4.7-4.8 1.9 0 3.6 1.1 4.8 2.8 1.2-1.7 2.9-2.8 4.8-2.8 2.6 0 4.7 2.1 4.7 4.8 0 3.6-3.3 6.8-9.5 11.2z" fill="#ffd21f"/>
+  </symbol>
+  <symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM8.6 13.4l9.6-6c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.6-5z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Мамкин программист — на главную">
+      <svg><use href="#mark"/></svg><b>Мамкин<br>программист</b>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#price">Цены</a><a href="#how">Как проходит</a><a href="#faq">Вопросы</a>
+    </nav>
+    <a class="btn" href="https://t.me/MamkinProgrammistBot" target="_blank" rel="noopener"><svg><use href="#tg"/></svg><span class="long">Записаться</span><span class="sr">в Telegram</span></a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="xh" aria-hidden="true"><i class="h"></i><i class="v"></i><i class="box"></i></div>
+  <svg class="ucs" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+    <path d="M6 54h44" stroke="#e5484d" stroke-width="2"/><path d="M50 54l-7-4v8z" fill="#e5484d"/>
+    <path d="M6 54V10" stroke="#2fb36b" stroke-width="2"/><path d="M6 10l-4 7h8z" fill="#2fb36b"/>
+    <text x="52" y="50" font-family="Anonymous Pro,monospace" font-size="11" fill="#e5484d">X</text>
+    <text x="12" y="12" font-family="Anonymous Pro,monospace" font-size="11" fill="#2fb36b">Y</text>
+  </svg>
+
+  <div class="wrap">
+    <div>
+      <h1 id="h1">Установим программы для работы. <span>Бережно, как для мамы.</span></h1>
+      <p class="lead">Удалённо ставим и настраиваем AutoCAD, ArchiCAD, SketchUp, Adobe, CorelDRAW и Office. Вы выбираете время в Telegram — мы подключаемся и делаем всё сами.</p>
+      <div class="cta">
+        <a class="btn" href="https://t.me/MamkinProgrammistBot" target="_blank" rel="noopener"><svg><use href="#tg"/></svg>Записаться в Telegram</a>
+        <a class="btn ghost" href="#price">Посмотреть цены</a>
+      </div>
+      <ul class="facts">
+        <li><b>от 623 ₽</b>фиксированная цена</li>
+        <li><b>45–90 мин</b>на одну программу</li>
+        <li><b>Win и Mac</b>удалённо или с выездом</li>
+      </ul>
+    </div>
+
+    <div class="win" role="region" aria-labelledby="win-t">
+      <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>Установка — Мамкин программист</span></div>
+      <div class="win-body">
+        <h2 id="win-t">Что поставить?</h2>
+        <p class="sub">Выберите программу — покажем, как пройдёт установка.</p>
+        <ul class="progs" id="progs"></ul>
+        <div aria-live="polite">
+          <ol class="steps" id="steps"></ol>
+          <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+          <div class="result">
+            <div class="sum"><b id="sum">—</b><span id="sumHint">выберите программу</span></div>
+            <a class="btn" id="book" href="https://t.me/MamkinProgrammistBot" target="_blank" rel="noopener">Записаться на это</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd" aria-hidden="true">
+    <div class="wrap"><span class="line" id="cmd">Команда: <em>_ВЫБЕРИТЕ_ПРОГРАММУ</em><span class="caret"></span></span><span class="coord" id="coord">X 0.0000  Y 0.0000</span></div>
+  </div>
+</section>
+
+<section class="block" id="price" aria-labelledby="price-t">
+  <div class="wrap">
+    <h2 class="t" id="price-t">Цены за установку и настройку</h2>
+    <p class="intro">Цена фиксированная и известна до записи. В неё входит установка, базовая настройка под вашу работу и проверка, что всё запускается.</p>
+    <div class="price" id="list"></div>
+    <div class="addons" id="addons"></div>
+    <p class="note">Лицензию на программу вы приобретаете у правообладателя или официального продавца — мы установим и активируем вашу.</p>
+  </div>
+</section>
+
+<section class="block process" id="how" aria-labelledby="how-t">
+  <div class="wrap">
+    <h2 class="t" id="how-t">Как проходит установка</h2>
+    <p class="intro">От записи до работающей программы — без звонков и долгих переписок.</p>
+    <ol class="dim">
+      <li><h3>Запись в Telegram</h3><p>Выбираете программы, дополнительные услуги и свободное время. Цена считается сразу.</p></li>
+      <li><h3>Подтверждение</h3><p>Бот пришлёт подтверждение и напомнит о записи за сутки и за час.</p></li>
+      <li><h3>Подключение</h3><p>В назначенное время подключаемся к компьютеру удалённо или приезжаем.</p></li>
+      <li><h3>Проверка</h3><p>Запускаем программу вместе с вами и показываем, где что настроено.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="why-t">
+  <div class="wrap">
+    <h2 class="t" id="why-t">Почему нам доверяют компьютер</h2>
+    <div class="why" style="margin-top:44px">
+      <div><h3>Ничего лишнего</h3><p>Ставим только то, что вы заказали. Никаких «полезных» тулбаров и чужих программ в автозагрузке.</p></div>
+      <div><h3>Сначала ваши файлы</h3><p>Перед серьёзными работами можно заказать резервную копию — проекты и документы останутся в целости.</p></div>
+      <div><h3>Понятным языком</h3><p>Объясняем без терминов: что поставили, где найти и что делать, если программа попросит обновиться.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq" aria-labelledby="faq-t" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="t" id="faq-t">Частые вопросы</h2>
+    <div class="faq" style="margin-top:28px">
+      <details><summary>Нужна ли своя лицензия?</summary><p>Да. Мы продаём работу по установке и настройке, а лицензию вы покупаете у правообладателя или официального продавца. Поможем выбрать редакцию и активировать её.</p></details>
+      <details><summary>Как проходит удалённое подключение?</summary><p>Перед началом пришлём ссылку на программу удалённого доступа. Вы видите на экране всё, что мы делаем, и можете прервать сеанс в любой момент.</p></details>
+      <details><summary>Сколько это занимает?</summary><p>Одна программа — от 45 минут до полутора часов. Точное время бот показывает при записи и бронирует его целиком.</p></details>
+      <details><summary>Работаете с Mac?</summary><p>Да: ArchiCAD и Microsoft Office ставим на macOS, остальные программы — на Windows. Если сомневаетесь, напишите в бот модель компьютера.</p></details>
+      <details><summary>Можно перенести или отменить запись?</summary><p>Да, прямо в боте, в разделе «Мои записи», не позднее чем за 2 часа до начала.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-t">
+  <div class="wrap">
+    <div>
+      <h2 id="final-t">Запишитесь — это займёт минуту</h2>
+      <p>Откройте бота, выберите программу и удобное время по Москве. Подтверждение придёт в Telegram.</p>
+    </div>
+    <a class="btn" href="https://t.me/MamkinProgrammistBot" target="_blank" rel="noopener"><svg><use href="#tg"/></svg>Открыть @MamkinProgrammistBot</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#"><svg><use href="#mark"/></svg><b>Мамкин<br>программист</b></a>
+    <span>Установка и настройка программ, удалённо и с выездом</span>
+    <nav aria-label="Ссылки"><a href="/demo">Демо магазина</a><a href="https://t.me/MamkinProgrammistBot" target="_blank" rel="noopener">Telegram</a></nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var BOT = 'https://t.me/MamkinProgrammistBot';
+  var FALLBACK = [
+    {id:1,title:'Установка AutoCAD 2024 + СПДС (Windows)',description:'Установка и настройка AutoCAD 2024 с модулем СПДС: русский интерфейс, шаблоны, единицы, печать.',price:623,duration_min:60,is_addon:0,emoji:'📐',image:'/img/autocad2024.jpg'},
+    {id:2,title:'Установка SketchUp 2026 + Enscape + V-Ray (Windows)',description:'SketchUp Pro с плагинами визуализации Enscape и V-Ray, проверка рендера и настройка библиотек.',price:1046,duration_min:90,is_addon:0,emoji:'🏠',image:'/img/sketchup.jpg'},
+    {id:3,title:'Установка Adobe Illustrator 2026 (Windows)',description:'Установка через Creative Cloud, вход в ваш аккаунт Adobe, шрифты и рабочее пространство.',price:623,duration_min:45,is_addon:0,emoji:'🎨',image:'/img/illustrator.jpg'},
+    {id:4,title:'Установка ArchiCAD 28 (macOS)',description:'Установка ArchiCAD 28 на Mac, русская локализация, библиотеки объектов и шаблон проекта.',price:623,duration_min:60,is_addon:0,emoji:'🏛️',image:'/img/archicad.jpg'},
+    {id:5,title:'Установка Microsoft Office 2024 (macOS)',description:'Word, Excel, PowerPoint, Outlook на Mac, вход в учётную запись Microsoft, настройка почты.',price:700,duration_min:45,is_addon:0,emoji:'📄',image:'/img/office-mac.jpg'},
+    {id:6,title:'Установка CorelDRAW Graphics Suite 2025 (Windows)',description:'CorelDRAW, Photo-Paint и шрифты пакета, настройка цветовых профилей для печати.',price:623,duration_min:45,is_addon:0,emoji:'🖌️',image:'/img/coreldraw.jpg'},
+    {id:7,title:'Установка ZBrush 2026 (Windows)',description:'Установка ZBrush, настройка графического планшета, кистей и горячих клавиш.',price:623,duration_min:45,is_addon:0,emoji:'🗿',image:'/img/zbrush.jpg'},
+    {id:8,title:'Установка AutoCAD 2026 (Windows)',description:'Установка и настройка AutoCAD 2026: интерфейс, шаблоны, стили печати, перенос пользовательских настроек.',price:623,duration_min:60,is_addon:0,emoji:'📐',image:'/img/autocad2026.jpg'},
+    {id:9,title:'Резервная копия данных',description:'Сохраним файлы, фото и документы перед работами.',price:800,duration_min:30,is_addon:1,emoji:'💾',image:''},
+    {id:10,title:'Удалённый доступ',description:'Настроим удалённую помощь для быстрой поддержки в будущем.',price:500,duration_min:15,is_addon:1,emoji:'🖥️',image:''},
+    {id:11,title:'Выезд мастера',description:'Работы у вас на месте вместо удалённого подключения.',price:1000,duration_min:0,is_addon:1,emoji:'🚗',image:''}
+  ];
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function rub(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; }
+  function dur(m) { var h = Math.floor(m / 60), r = m % 60; return h && r ? h + ' ч ' + r + ' мин' : h ? h + ' ч' : r + ' мин'; }
+  function os(t) { return /macos/i.test(t) ? 'macOS' : /windows/i.test(t) ? 'Windows' : ''; }
+  function name(t) { return t.replace(/^Установка\s+/, '').replace(/\s*\((Windows|macOS)\)\s*$/i, ''); }
+  function shortName(t) { return name(t).replace(/^(Microsoft|Adobe)\s+/, '').replace(/\s*\+.*$/, '').replace(/ Graphics Suite/, ''); }
+
+  /* ---- каталог: живой, из магазина; если сервер недоступен — встроенный ---- */
+  function render(list) {
+    var mains = list.filter(function (s) { return !s.is_addon; }), adds = list.filter(function (s) { return s.is_addon; });
+    $('list').innerHTML = mains.map(function (s) {
+      var pic = s.image ? '<div class="pic" style="background-image:url(\'' + esc(s.image) + '\')" role="img" aria-label="' + esc(name(s.title)) + '"></div>' : '<div class="pic emo" aria-hidden="true">' + esc(s.emoji) + '</div>';
+      return '<div class="row">' + pic +
+        '<div class="main"><h3>' + esc(name(s.title)) + '</h3><p>' + esc(String(s.description || '').replace(/\s*Лицензия —.*$/, '')) + '</p></div>' +
+        '<div class="meta"><span class="os">' + esc(os(s.title)) + '</span><span class="time">' + (s.duration_min ? dur(s.duration_min) : '') + '</span></div>' +
+        '<div class="cost">' + rub(s.price) + '</div>' +
+        '<a class="btn ghost go" href="' + BOT + '" target="_blank" rel="noopener">Записаться</a></div>';
+    }).join('');
+    $('addons').innerHTML = adds.map(function (s) {
+      return '<div><h3>' + esc(s.title) + '<b>+' + rub(s.price) + '</b></h3><p>' + esc(s.description) + '</p></div>';
+    }).join('');
+    $('progs').innerHTML = mains.slice(0, 8).map(function (s, i) {
+      return '<li><button class="prog" type="button" aria-pressed="false" data-i="' + i + '"><span class="im" style="background-image:url(\'' + esc(s.image) + '\')"></span>' + esc(shortName(s.title)) + '</button></li>';
+    }).join('');
+    progs = mains.slice(0, 8);
+    var minP = Math.min.apply(null, mains.map(function (s) { return s.price; }));
+    if (isFinite(minP)) document.querySelector('.facts b').textContent = 'от ' + rub(minP);
+  }
+  var progs = [];
+  render(FALLBACK);
+  if (window.fetch) fetch('/demo/services').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.length) render(d); }).catch(function () {});
+
+  /* ---- окно установки ---- */
+  var run = 0;
+  function stepsFor(s) {
+    var o = os(s.title), n = shortName(s.title);
+    return [
+      ['Подключаемся к вашему ' + (o === 'macOS' ? 'Mac' : 'компьютеру'), '1–2 мин'],
+      ['Устанавливаем ' + n, Math.max(10, Math.round(s.duration_min * .5)) + ' мин'],
+      [/AutoCAD/.test(s.title) ? 'Шрифты ГОСТ, шаблоны, стили печати' : /SketchUp/.test(s.title) ? 'Плагины Enscape и V-Ray, библиотеки' : 'Настраиваем под вашу работу', Math.max(5, Math.round(s.duration_min * .3)) + ' мин'],
+      ['Проверяем запуск вместе с вами', '5 мин']
+    ];
+  }
+  function pick(i) {
+    var s = progs[i]; if (!s) return;
+    var my = ++run;
+    Array.prototype.forEach.call(document.querySelectorAll('.prog'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-i') == i ? 'true' : 'false'); });
+    var st = stepsFor(s);
+    $('steps').innerHTML = st.map(function (x) { return '<li><span class="dot"></span><span>' + esc(x[0]) + '</span><small>' + esc(x[1]) + '</small></li>'; }).join('');
+    $('cmd').innerHTML = 'Команда: <em>_УСТАНОВИТЬ "' + esc(name(s.title)) + '"</em><span class="caret"></span>';
+    $('sum').textContent = rub(s.price);
+    $('sumHint').textContent = 'около ' + dur(s.duration_min) + ' · ' + os(s.title);
+    var lis = $('steps').children, k = 0;
+    function next() {
+      if (my !== run) return;
+      if (k > 0) { lis[k - 1].className = 'done'; }
+      $('bar').style.width = Math.round(k / lis.length * 100) + '%';
+      if (k === lis.length) { $('cmd').innerHTML = 'Команда: <em>Готово. ' + esc(shortName(s.title)) + ' работает.</em><span class="caret"></span>'; return; }
+      lis[k].className = 'doing'; k++;
+      setTimeout(next, reduce ? 0 : 650);
+    }
+    next();
+  }
+  $('progs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.prog') : null;
+    if (b) pick(+b.getAttribute('data-i'));
+  });
+  setTimeout(function () { if (!run) pick(0); }, reduce ? 0 : 900);
+
+  /* ---- перекрестие и координаты ---- */
+  var hero = $('hero'), xh = hero.querySelector('.xh'), h = xh.querySelector('.h'), v = xh.querySelector('.v'), box = xh.querySelector('.box');
+  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) {
+    hero.className += ' cad';
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      h.style.top = y + 'px'; v.style.left = x + 'px'; box.style.left = x + 'px'; box.style.top = y + 'px';
+      var inWin = e.target.closest && e.target.closest('.win, a, button');
+      xh.style.opacity = inWin ? '0' : '1';
+      $('coord').textContent = 'X ' + (x / 24).toFixed(4) + '  Y ' + ((r.height - y) / 24).toFixed(4);
+    });
+    hero.addEventListener('mouseleave', function () { xh.style.opacity = '0'; });
+  }
+})();
+</script>
+</body>
+</html>
