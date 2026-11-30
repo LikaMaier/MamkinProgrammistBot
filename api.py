@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl
 
 from aiogram import Bot
+import aiohttp
 from aiohttp import web
 
 import config
@@ -281,6 +282,26 @@ async def index(_):
     return web.FileResponse(WEBAPP_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+TG_JS_URL = "https://telegram.org/js/telegram-web-app.js"
+_tg_js = {"body": None, "at": 0.0}
+
+
+async def tg_js(_):
+    """Копия telegram-web-app.js с нашего домена: у части пользователей telegram.org открывается с перебоями."""
+    if _tg_js["body"] is None or time.time() - _tg_js["at"] > 6 * 3600:
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as s:
+                async with s.get(TG_JS_URL) as resp:
+                    if resp.status == 200:
+                        _tg_js["body"], _tg_js["at"] = await resp.read(), time.time()
+        except Exception as e:
+            log.warning("telegram-web-app.js fetch failed: %s", e)
+    if _tg_js["body"] is None:
+        return web.Response(status=503, text="unavailable")
+    return web.Response(body=_tg_js["body"], content_type="application/javascript",
+                        headers={"Cache-Control": "public, max-age=3600"})
+
+
 async def health(_):
     return web.Response(text="ok")
 
@@ -291,6 +312,7 @@ def create_app(bot: Bot, db: DB) -> web.Application:
     R = app.router
     R.add_get("/", index)
     R.add_get("/health", health)
+    R.add_get("/tg.js", tg_js)
     R.add_static("/img/", WEBAPP_DIR / "img")
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     R.add_static("/media/", MEDIA_DIR)

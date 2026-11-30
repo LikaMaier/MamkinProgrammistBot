@@ -4,7 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Установка ПО</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+window.__tgHash = location.hash;
+window.__tgReady = new Promise(function (res) {
+  function load(src, next) {
+    var s = document.createElement('script'), done = false;
+    var t = setTimeout(function () { if (!done) { done = true; next(); } }, 4000);
+    s.onload = function () { if (done) return; done = true; clearTimeout(t); (window.Telegram && window.Telegram.WebApp) ? res() : next(); };
+    s.onerror = function () { if (done) return; done = true; clearTimeout(t); next(); };
+    s.src = src; document.head.appendChild(s);
+  }
+  load('/tg.js', function () { load('https://telegram.org/js/telegram-web-app.js', res); });
+});
+window.onerror = function (msg) {
+  var a = document.getElementById('app');
+  if (a && a.querySelector('.loader')) a.innerHTML = '<div style="text-align:center;padding:40px 16px">Не удалось открыть магазин на этом устройстве.<br><br><small>Обновите Telegram и «Android System WebView» (на Android) или iOS, затем откройте снова.</small></div>';
+};
+setTimeout(function () {
+  var a = document.getElementById('app');
+  if (a && a.querySelector('.loader') && !window.__booted) a.innerHTML = '<div style="text-align:center;padding:40px 16px">Магазин долго загружается.<br><br><small>Проверьте интернет и откройте снова. Если не помогает — включите/выключите VPN.</small></div>';
+}, 20000);
+</script>
 <style>
 :root{
   --page:var(--tg-theme-secondary-bg-color,#f2f3f7);
@@ -15,9 +35,19 @@
   --accent-text:var(--tg-theme-button-text-color,#ffffff);
   --link:var(--tg-theme-link-color,#3d7bfd);
   --danger:#e5484d;--ok:#2fb36b;--warn:#f0a020;
-  --soft:color-mix(in srgb,var(--accent) 12%,transparent);
-  --line:color-mix(in srgb,var(--hint) 22%,transparent);
+  --soft:rgba(61,123,253,.12);--line:rgba(138,144,156,.22);
+  --accent-16:rgba(61,123,253,.16);--accent-45:rgba(61,123,253,.45);--accent-50:#6470fe;
+  --danger-14:rgba(229,72,77,.14);--danger-16:rgba(229,72,77,.16);
+  --warn-18:rgba(240,160,32,.18);--warn-20:rgba(240,160,32,.2);--ok-18:rgba(47,179,107,.18);
 }
+@supports (color: color-mix(in srgb, red 50%, blue)){:root{
+  --soft:color-mix(in srgb,var(--accent) 12%,transparent);--line:color-mix(in srgb,var(--hint) 22%,transparent);
+  --accent-16:color-mix(in srgb,var(--accent) 16%,transparent);--accent-45:color-mix(in srgb,var(--accent) 45%,transparent);
+  --accent-50:color-mix(in srgb,var(--accent) 50%,#8a5cff);
+  --danger-14:color-mix(in srgb,var(--danger) 14%,transparent);--danger-16:color-mix(in srgb,var(--danger) 16%,transparent);
+  --warn-18:color-mix(in srgb,var(--warn) 18%,transparent);--warn-20:color-mix(in srgb,var(--warn) 20%,transparent);
+  --ok-18:color-mix(in srgb,var(--ok) 18%,transparent);
+}}
 @media (prefers-color-scheme:dark){:root:not([data-tg]){--page:#0f1115;--card:#1a1d24;--text:#eef1f6;--hint:#8b93a3}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--page);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif}
@@ -42,7 +72,7 @@ h2{font-size:20px;margin:6px 0 4px}
 .st.done span,.st.cur span{background:var(--accent);color:var(--accent-text)}
 .st.cur{color:var(--text);font-weight:600}
 
-.hero{padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#8a5cff));color:#fff;margin-bottom:6px}
+.hero{padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent-50));color:#fff;margin-bottom:6px}
 .hero-t{font-size:18px;font-weight:800;margin-bottom:4px}
 .hero-s{font-size:13.5px;opacity:.92}
 
@@ -66,7 +96,7 @@ h2{font-size:20px;margin:6px 0 4px}
 .day{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:var(--soft);font-weight:650;font-size:15px;max-height:52px}
 .day:disabled{background:none;color:var(--hint);opacity:.45;cursor:default}
 .day.on{background:var(--accent);color:var(--accent-text)}
-.day.off{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.day.off{background:var(--danger-16);color:var(--danger)}
 .day.wkend{background:var(--line);color:var(--hint)}
 .day.on.off,.day.on.wkend{outline:2px solid var(--accent);outline-offset:1px}
 .dot{position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--warn)}
@@ -74,10 +104,10 @@ h2{font-size:20px;margin:6px 0 4px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
 .slot{border:1.5px solid var(--line);background:none;border-radius:12px;padding:10px 4px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:2px}
 .slot small{font-size:10.5px;font-weight:500;color:var(--hint)}
-.slot.free{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.slot.free{border-color:var(--accent-45)}
 .slot.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
 .slot:disabled{opacity:.38;text-decoration:line-through;cursor:default}
-.slot.a-booked{background:color-mix(in srgb,var(--warn) 18%,transparent);border-color:transparent}
+.slot.a-booked{background:var(--warn-18);border-color:transparent}
 .slot.a-blocked{background:var(--line);border-color:transparent;color:var(--hint)}
 .slot.a-past{opacity:.35}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--hint);margin-top:10px}
@@ -98,7 +128,7 @@ h2{font-size:20px;margin:6px 0 4px}
 .btn{border:0;background:var(--accent);color:var(--accent-text);border-radius:12px;padding:12px 16px;font-weight:700}
 .btn.sm{padding:8px 12px;font-size:13.5px;border-radius:10px}
 .btn.ghost{background:var(--soft);color:var(--accent)}
-.btn.danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.btn.danger{background:var(--danger-14);color:var(--danger)}
 .btn.wide{width:100%;margin:6px 0 4px}
 .btn:disabled{opacity:.5}
 
@@ -110,11 +140,11 @@ h2{font-size:20px;margin:6px 0 4px}
 .ord-who a{color:var(--link);text-decoration:none}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .badge{font-size:12px;font-weight:650;padding:3px 8px;border-radius:8px;background:var(--line)}
-.s-new{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
-.s-in_work{background:color-mix(in srgb,var(--warn) 20%,transparent);color:#b87300}
-.s-done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.s-canceled{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
-.badge.paid{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.s-new{background:var(--accent-16);color:var(--accent)}
+.s-in_work{background:var(--warn-20);color:#b87300}
+.s-done{background:var(--ok-18);color:var(--ok)}
+.s-canceled{background:var(--danger-14);color:var(--danger)}
+.badge.paid{background:var(--ok-18);color:var(--ok)}
 .badge.offb{background:var(--line);color:var(--hint)}
 
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
@@ -184,6 +214,12 @@ h2{font-size:20px;margin:6px 0 4px}
 .imgprev img{width:100%;height:100%;object-fit:cover}
 .filebtn{display:flex;gap:8px;align-items:center}
 .filebtn input[type=file]{display:none}
+@supports not (aspect-ratio:1/1){
+  .day{height:44px}
+  .pimg,.imgprev{height:0;padding-top:86.5%;display:block}
+  .pimg img,.imgprev img{position:absolute;left:0;top:0}
+  .pimg .pemo{position:absolute;left:0;right:0;top:50%;margin-top:-30px;text-align:center}
+}
 @media (max-width:380px){.sw{width:112px}.st{font-size:11px}}
 </style>
 </head>
@@ -192,7 +228,11 @@ h2{font-size:20px;margin:6px 0 4px}
 <div id="bar"><div class="in"><div id="barInfo"></div><button id="barBtn"></button></div></div>
 <div id="toast"></div>
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
+window.__tgReady.then(function () {
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+const hashData = (function () { try { return new URLSearchParams((window.__tgHash || '').slice(1)); } catch (e) { return null; } })();
+const initData = (tg && tg.initData) || (hashData && hashData.get('tgWebAppData')) || '';
+const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || (hashData && hashData.get('tgWebAppStartParam')) || '';
 const inTG = !!(tg && tg.initData);
 if (inTG) {
   document.documentElement.setAttribute('data-tg', '1');
@@ -201,7 +241,7 @@ if (inTG) {
 }
 const qs = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rub = n => Number(n).toLocaleString('ru-RU') + ' ₽';
 const dur = m => { m = +m; const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h} ч ${r} мин` : h ? `${h} ч` : `${r} мин`; };
 const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -221,7 +261,7 @@ function toast(msg, bad) {
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = bad ? 'bad' : ''; }, 2800);
 }
 async function api(path, method = 'GET', body) {
-  const r = await fetch(path, {method, headers: {'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || ''},
+  const r = await fetch(path, {method, headers: {'Content-Type': 'application/json', 'X-Init-Data': initData},
     body: body ? JSON.stringify(body) : undefined});
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (!r.ok) throw new Error(j.error || `Ошибка ${r.status}`);
@@ -470,7 +510,7 @@ function vAdmSchedule() {
 const schToForm = s => ({slot_min: s.slot_min, days_ahead: s.days_ahead, min_lead_hours: s.min_lead_hours,
   week: [0, 1, 2, 3, 4, 5, 6].map(i => { const v = s.week[i]; return {on: !!v, from: v ? v[0] : '10:00', to: v ? v[1] : '19:00'}; })});
 const formToSch = f => ({slot_min: +f.slot_min, days_ahead: +f.days_ahead, min_lead_hours: +f.min_lead_hours,
-  week: Object.fromEntries(f.week.map((d, i) => [i, d.on ? [d.from, d.to] : null]))});
+  week: f.week.reduce((w, d, i) => { w[i] = d.on ? [d.from, d.to] : null; return w; }, {})});
 
 // ---------------- рендер, нижняя панель, «назад» ----------------
 let lastKey = '';
@@ -610,7 +650,7 @@ const A = {
   openTg({u}) { const url = 'https://t.me/' + u; inTG && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank'); },
   svcNew() { S.adm.edit = {title: '', description: '', price: 1000, duration_min: 60, is_addon: '0', emoji: '💻', image: '', active: true, sort: 0}; render(); },
   imgClear() { S.adm.edit.image = ''; render(); },
-  svcEdit({id}) { const s = S.adm.svcs.find(x => x.id == id); S.adm.edit = {...s, is_addon: s.is_addon ? '1' : '0', active: !!s.active}; render(); },
+  svcEdit({id}) { const s = S.adm.svcs.find(x => x.id == id); S.adm.edit = Object.assign({}, s, {is_addon: s.is_addon ? '1' : '0', active: !!s.active}); render(); },
   async svcDelete() {
     if (!await confirmBox('Удалить услугу? В старых заказах она сохранится.')) return;
     await run(async () => { await api(`/api/admin/services/${S.adm.edit.id}`, 'DELETE'); toast('Услуга удалена'); S.adm.edit = null; await refreshServices(); });
@@ -631,7 +671,7 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   if (el.tagName === 'A') e.preventDefault();
   const fn = A[el.dataset.act];
-  if (fn) fn({...el.dataset});
+  if (fn) fn(Object.assign({}, el.dataset));
 });
 const bind = e => { const b = e.target.dataset && e.target.dataset.bind; if (b) setPath(b, e.target.type === 'checkbox' ? e.target.checked : e.target.value); };
 document.addEventListener('input', bind);
@@ -662,14 +702,17 @@ document.addEventListener('change', e => {
     S.me = await api('/api/me');
     S.services = await api('/api/services');
     S.form.phone = (S.me.user && S.me.user.phone) || '';
-    const v = qs.get('v') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
+    const v = qs.get('v') || startParam;
     if (v === 'my') { S.tab = 'my'; render(); loadMy(); }
     else if (v === 'admin' && S.me.is_admin) { S.tab = 'admin'; render(); admLoad(); }
     else render();
+    window.__booted = true;
   } catch (e) {
+    window.__booted = true;
     $('#app').innerHTML = empty(esc(e.message), '<p class="hint">Откройте магазин через кнопку в боте.</p>');
   }
 })();
+});
 </script>
 </body>
 </html>
